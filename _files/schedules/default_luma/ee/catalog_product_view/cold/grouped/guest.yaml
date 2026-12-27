@@ -50,8 +50,8 @@ concepts:
   result_type: single
   value: '90'
 - table_name: any
-  column_name: entity_code_fb07cc22e73fe3d4cb679186e4415ee40e43856a2e9ed03649f3fdbbe7e7e82e
-  sql_template: SELECT entity_code FROM rating_entity WHERE entity_id = '1'
+  column_name: entity_code_5d4a7ba2bbcb796322da0a4828fed8def918b8c24e96d1332df0b0c3e0c0a4e4
+  sql_template: SELECT entity_code FROM rating_entity WHERE entity_code = 'product'
   result_type: single
   value: product
 - table_name: any
@@ -71,8 +71,8 @@ concepts:
   result_type: single
   value: product
 - table_name: any
-  column_name: entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363
-  sql_template: SELECT entity_code FROM review_entity WHERE entity_code = 'product'
+  column_name: entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102
+  sql_template: SELECT entity_code FROM review_entity WHERE entity_id = '1'
   result_type: single
   value: product
 - table_name: any
@@ -139,10 +139,10 @@ concepts:
   - '94'
   - '95'
 - table_name: any
-  column_name: attribute_id_d8f4a4096831f6891740ac1320800104b4765d55bc92da2e181997fbb171cb83
-  sql_template: SELECT e.attribute_id FROM eav_attribute AS e INNER JOIN catalog_eav_attribute
-    AS cea ON e.attribute_id = cea.attribute_id WHERE cea.used_in_product_listing
-    = '1' AND e.backend_type = 'varchar'
+  column_name: attribute_id_8d90db673d4b7cd44dd7555a5735393443c7ae1250b207b2da793e1cff936ec2
+  sql_template: SELECT cea.attribute_id FROM catalog_eav_attribute AS cea JOIN eav_attribute
+    AS ea ON cea.attribute_id = ea.attribute_id WHERE cea.used_in_product_listing
+    = '1' AND ea.backend_type = 'varchar'
   result_type: multiple
   value:
   - '109'
@@ -208,10 +208,10 @@ concepts:
   - '92'
   - '98'
 - table_name: any
-  column_name: attribute_id_abd3e3fb30ccb74a5e097ff909c4acd203a4fb77dc81ba6709bb3e98080788c6
-  sql_template: SELECT e.attribute_id FROM catalog_eav_attribute AS c JOIN eav_attribute
-    AS e ON c.attribute_id = e.attribute_id WHERE c.used_in_product_listing = '1'
-    AND c.used_for_sort_by = '0' AND e.backend_type = 'decimal'
+  column_name: attribute_id_61dd1ffa5c9d78b0a4b9f2b2a6268cbd7b9c8e2cd2e46f79308aeacd961ff59a
+  sql_template: SELECT cea.attribute_id FROM catalog_eav_attribute AS cea INNER JOIN
+    eav_attribute AS ea ON cea.attribute_id = ea.attribute_id WHERE cea.used_in_product_listing
+    = '1' AND ea.backend_type = 'decimal' AND ea.is_required = '0'
   result_type: multiple
   value:
   - '128'
@@ -282,8 +282,8 @@ concepts:
   - '94'
   - '95'
 - table_name: any
-  column_name: attribute_id_cf387040ef0bfc2693514d6167f4cb3d2068c6f71a8bff1340681b41fd3335f8
-  sql_template: SELECT cea.attribute_id FROM catalog_eav_attribute AS cea JOIN eav_attribute
+  column_name: attribute_id_5cc1cb730d3c05a719c33ef68a3c342b13616ea27c10c9dd704a353ccf1a761c
+  sql_template: SELECT ea.attribute_id FROM catalog_eav_attribute AS cea JOIN eav_attribute
     AS ea ON cea.attribute_id = ea.attribute_id WHERE cea.apply_to = 'simple,virtual,bundle,downloadable,configurable'
     AND ea.backend_type = 'datetime'
   result_type: multiple
@@ -493,7 +493,7 @@ inputs:
   value: 2
 - name: any.entity_code.product
   value: product
-- name: any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363
+- name: any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102
   value: product
 - name: any.catalog_product_link.link_type_id.up_sell
   value: 4
@@ -504,7 +504,7 @@ inputs:
 - name: any.attribute_id_5a4398b30e93f0a9db6314763516ecdfdd867cbac740cf5d68ff23fdbffd3f48
   value:
   - '151'
-- name: any.attribute_id_cf387040ef0bfc2693514d6167f4cb3d2068c6f71a8bff1340681b41fd3335f8
+- name: any.attribute_id_5cc1cb730d3c05a719c33ef68a3c342b13616ea27c10c9dd704a353ccf1a761c
   value:
   - '79'
   - '80'
@@ -1406,7 +1406,7 @@ queries:
   parent_indexes: []
   has_children: false
   sql_template: !sql |-
-    SELECT `url_rewrite`.*, `relation`.* FROM `url_rewrite` LEFT JOIN `catalog_url_rewrite_product_category` AS `relation` ON url_rewrite.url_rewrite_id = relation.url_rewrite_id WHERE (url_rewrite.entity_id IN ('%[input:any.entity_id.current_product]')) AND (url_rewrite.entity_type IN ('%[input:any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363]')) AND (url_rewrite.store_id IN (%[input:any.current_store_id])) AND (url_rewrite.redirect_type IN (%[input:any.value.0])) AND (relation.category_id IS NULL)
+    SELECT `url_rewrite`.*, `relation`.* FROM `url_rewrite` LEFT JOIN `catalog_url_rewrite_product_category` AS `relation` ON url_rewrite.url_rewrite_id = relation.url_rewrite_id WHERE (url_rewrite.entity_id IN ('%[input:any.entity_id.current_product]')) AND (url_rewrite.entity_type IN ('%[input:any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102]')) AND (url_rewrite.store_id IN (%[input:any.current_store_id])) AND (url_rewrite.redirect_type IN (%[input:any.value.0])) AND (relation.category_id IS NULL)
   bind_template: {}
   placeholders:
   - placeholder: '%[input:any.value.0]'
@@ -1418,9 +1418,9 @@ queries:
   - placeholder: '%[input:any.entity_id.current_product]'
     type: input
     name: any.entity_id.current_product
-  - placeholder: '%[input:any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363]'
+  - placeholder: '%[input:any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102]'
     type: input
-    name: any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363
+    name: any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102
   constants: []
   all_tables:
   - catalog_url_rewrite_product_category
@@ -1627,7 +1627,7 @@ queries:
     LEFT JOIN `catalog_product_entity_datetime` AS `t_s` ON t_s.attribute_id = t_d.attribute_id
     AND t_s.row_id = t_d.row_id AND t_s.store_id = %[input:any.current_store_id] WHERE
     (e.entity_id IN (%[item_index:10 index:23 column:entity_id])) AND (t_d.attribute_id
-    IN (%[input_multiple:any.attribute_id_cf387040ef0bfc2693514d6167f4cb3d2068c6f71a8bff1340681b41fd3335f8]))
+    IN (%[input_multiple:any.attribute_id_5cc1cb730d3c05a719c33ef68a3c342b13616ea27c10c9dd704a353ccf1a761c]))
     AND (t_d.store_id = COALESCE(t_s.store_id, 0)) UNION ALL SELECT `t_d`.`attribute_id`,
     `e`.`entity_id`, `t_d`.`value` AS `default_value`, `t_s`.`value` AS `store_value`,
     IF(t_s.value_id IS NULL, t_d.value, t_s.value) AS `value` FROM `catalog_product_entity_int`
@@ -1663,9 +1663,9 @@ queries:
     type: rows
     index: 23
     column: entity_id
-  - placeholder: '%[input_multiple:any.attribute_id_cf387040ef0bfc2693514d6167f4cb3d2068c6f71a8bff1340681b41fd3335f8]'
+  - placeholder: '%[input_multiple:any.attribute_id_5cc1cb730d3c05a719c33ef68a3c342b13616ea27c10c9dd704a353ccf1a761c]'
     type: input
-    name: any.attribute_id_cf387040ef0bfc2693514d6167f4cb3d2068c6f71a8bff1340681b41fd3335f8
+    name: any.attribute_id_5cc1cb730d3c05a719c33ef68a3c342b13616ea27c10c9dd704a353ccf1a761c
   - placeholder: '%[item_index:14 index:23 column:entity_id]'
     type: rows
     index: 23
@@ -2600,7 +2600,7 @@ queries:
   parent_indexes: []
   has_children: false
   sql_template: !sql |-
-    SELECT `url_rewrite`.*, `relation`.* FROM `url_rewrite` LEFT JOIN `catalog_url_rewrite_product_category` AS `relation` ON url_rewrite.url_rewrite_id = relation.url_rewrite_id WHERE (url_rewrite.entity_type IN ('%[input:any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363]')) AND (url_rewrite.entity_id IN (NULL)) AND (url_rewrite.store_id IN (%[input:any.current_store_id])) AND (url_rewrite.is_autogenerated IN (%[input:any.catalog_product_link.link_type_id.relation])) AND (relation.category_id IS NULL)
+    SELECT `url_rewrite`.*, `relation`.* FROM `url_rewrite` LEFT JOIN `catalog_url_rewrite_product_category` AS `relation` ON url_rewrite.url_rewrite_id = relation.url_rewrite_id WHERE (url_rewrite.entity_type IN ('%[input:any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102]')) AND (url_rewrite.entity_id IN (NULL)) AND (url_rewrite.store_id IN (%[input:any.current_store_id])) AND (url_rewrite.is_autogenerated IN (%[input:any.catalog_product_link.link_type_id.relation])) AND (relation.category_id IS NULL)
   bind_template: {}
   placeholders:
   - placeholder: '%[input:any.catalog_product_link.link_type_id.relation]'
@@ -2609,9 +2609,9 @@ queries:
   - placeholder: '%[input:any.current_store_id]'
     type: input
     name: any.current_store_id
-  - placeholder: '%[input:any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363]'
+  - placeholder: '%[input:any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102]'
     type: input
-    name: any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363
+    name: any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102
   constants: []
   all_tables:
   - catalog_url_rewrite_product_category
@@ -2854,7 +2854,7 @@ queries:
   parent_indexes: []
   has_children: false
   sql_template: !sql |-
-    SELECT `url_rewrite`.*, `relation`.* FROM `url_rewrite` LEFT JOIN `catalog_url_rewrite_product_category` AS `relation` ON url_rewrite.url_rewrite_id = relation.url_rewrite_id WHERE (url_rewrite.entity_type IN ('%[input:any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363]')) AND (url_rewrite.entity_id IN (NULL)) AND (url_rewrite.store_id IN (%[input:any.current_store_id])) AND (url_rewrite.is_autogenerated IN (%[input:any.catalog_product_link.link_type_id.relation])) AND (relation.category_id IS NULL)
+    SELECT `url_rewrite`.*, `relation`.* FROM `url_rewrite` LEFT JOIN `catalog_url_rewrite_product_category` AS `relation` ON url_rewrite.url_rewrite_id = relation.url_rewrite_id WHERE (url_rewrite.entity_type IN ('%[input:any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102]')) AND (url_rewrite.entity_id IN (NULL)) AND (url_rewrite.store_id IN (%[input:any.current_store_id])) AND (url_rewrite.is_autogenerated IN (%[input:any.catalog_product_link.link_type_id.relation])) AND (relation.category_id IS NULL)
   bind_template: {}
   placeholders:
   - placeholder: '%[input:any.catalog_product_link.link_type_id.relation]'
@@ -2863,9 +2863,9 @@ queries:
   - placeholder: '%[input:any.current_store_id]'
     type: input
     name: any.current_store_id
-  - placeholder: '%[input:any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363]'
+  - placeholder: '%[input:any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102]'
     type: input
-    name: any.entity_code_93087ffec2472346a1a1d9eff640223b06a9fcc92d2c9309ce3e505667f62363
+    name: any.entity_code_f786e9cf2e5a475fcdd47697e598610c515b786e9bfc7c8c2587648a3e116102
   constants: []
   all_tables:
   - catalog_url_rewrite_product_category
@@ -3061,7 +3061,7 @@ parameters:
     undefined: 0
 stats:
   non_limit_constants: 13
-  processing_time: 18.345
+  processing_time: 19.173
   value_index_filter_candidate_checks_per_mille: 755
   value_index_filter_candidate_query_checks: 28058
   value_index_filter_enabled: 1

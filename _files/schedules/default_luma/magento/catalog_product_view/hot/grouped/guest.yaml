@@ -166,18 +166,18 @@ concepts:
   - '77'
   - '78'
 - table_name: any
-  column_name: attribute_id_491e70ac7d04eabaccacdccf010e3c40028dfe7fbf07915e9fe536afda482ea5
-  sql_template: SELECT attribute_id FROM eav_attribute WHERE NOT attribute_code IN
-    ('cost', 'price') AND backend_model = 'Magento\\Catalog\\Model\\Product\\Attribute\\Backend\\Price'
+  column_name: attribute_id_c0549b46f4b5d1cb027c0f0bc2c7794687592cd2d5688506d1eea1b8a6019d54
+  sql_template: SELECT attribute_id FROM eav_attribute WHERE attribute_code <> 'cost'
+    AND attribute_code <> 'price' AND backend_model = 'Magento\\Catalog\\Model\\Product\\Attribute\\Backend\\Price'
   result_type: multiple
   value:
   - '123'
   - '78'
 - table_name: any
-  column_name: attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88
-  sql_template: SELECT cea.attribute_id FROM catalog_eav_attribute AS cea JOIN eav_attribute
-    AS ea ON cea.attribute_id = ea.attribute_id WHERE cea.used_in_product_listing
-    = '1' AND ea.backend_type = 'int'
+  column_name: attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a
+  sql_template: SELECT e.attribute_id FROM eav_attribute AS e JOIN catalog_eav_attribute
+    AS c ON e.attribute_id = c.attribute_id WHERE c.used_in_product_listing = '1'
+    AND e.backend_type = 'int'
   result_type: multiple
   value:
   - '125'
@@ -2129,7 +2129,7 @@ parameters:
     undefined: 0
 stats:
   non_limit_constants: 16
-  processing_time: 13.64
+  processing_time: 15.652
   value_index_filter_candidate_checks_per_mille: 790
   value_index_filter_candidate_query_checks: 25208
   value_index_filter_enabled: 1

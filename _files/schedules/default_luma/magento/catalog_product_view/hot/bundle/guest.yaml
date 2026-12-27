@@ -166,18 +166,18 @@ concepts:
   - '77'
   - '78'
 - table_name: any
-  column_name: attribute_id_491e70ac7d04eabaccacdccf010e3c40028dfe7fbf07915e9fe536afda482ea5
-  sql_template: SELECT attribute_id FROM eav_attribute WHERE NOT attribute_code IN
-    ('cost', 'price') AND backend_model = 'Magento\\Catalog\\Model\\Product\\Attribute\\Backend\\Price'
+  column_name: attribute_id_c0549b46f4b5d1cb027c0f0bc2c7794687592cd2d5688506d1eea1b8a6019d54
+  sql_template: SELECT attribute_id FROM eav_attribute WHERE attribute_code <> 'cost'
+    AND attribute_code <> 'price' AND backend_model = 'Magento\\Catalog\\Model\\Product\\Attribute\\Backend\\Price'
   result_type: multiple
   value:
   - '123'
   - '78'
 - table_name: any
-  column_name: attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88
-  sql_template: SELECT cea.attribute_id FROM catalog_eav_attribute AS cea JOIN eav_attribute
-    AS ea ON cea.attribute_id = ea.attribute_id WHERE cea.used_in_product_listing
-    = '1' AND ea.backend_type = 'int'
+  column_name: attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a
+  sql_template: SELECT e.attribute_id FROM eav_attribute AS e JOIN catalog_eav_attribute
+    AS c ON e.attribute_id = c.attribute_id WHERE c.used_in_product_listing = '1'
+    AND e.backend_type = 'int'
   result_type: multiple
   value:
   - '125'
@@ -324,7 +324,7 @@ inputs:
   value: 2101
 - name: any.catalog_product_link.link_type_id.relation
   value: 1
-- name: any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88
+- name: any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a
   value:
   - '125'
   - '127'
@@ -1611,7 +1611,7 @@ queries:
     LEFT JOIN `catalog_product_entity_int` AS `t_s` ON t_s.attribute_id = t_d.attribute_id
     AND t_s.entity_id = t_d.entity_id AND t_s.store_id = %[input:any.current_store_id]
     WHERE (e.entity_id IN (%[item_index:3 index:36 column:entity_id])) AND (t_d.attribute_id
-    IN (%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]))
+    IN (%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]))
     AND (t_d.store_id = COALESCE(t_s.store_id, 0))
   bind_template: {}
   placeholders:
@@ -1625,9 +1625,9 @@ queries:
     type: rows
     index: 36
     column: entity_id
-  - placeholder: '%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]'
+  - placeholder: '%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]'
     type: input
-    name: any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88
+    name: any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a
   - placeholder: '%[item_index:7 index:36 column:entity_id]'
     type: rows
     index: 36
@@ -2432,7 +2432,7 @@ queries:
     LEFT JOIN `catalog_product_entity_int` AS `t_s` ON t_s.attribute_id = t_d.attribute_id
     AND t_s.entity_id = t_d.entity_id AND t_s.store_id = %[input:any.current_store_id]
     WHERE (e.entity_id IN (%[item_index:3 index:36 column:entity_id])) AND (t_d.attribute_id
-    IN (%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]))
+    IN (%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]))
     AND (t_d.store_id = COALESCE(t_s.store_id, 0))
   bind_template: {}
   placeholders:
@@ -2446,9 +2446,9 @@ queries:
     type: rows
     index: 36
     column: entity_id
-  - placeholder: '%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]'
+  - placeholder: '%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]'
     type: input
-    name: any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88
+    name: any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a
   - placeholder: '%[item_index:7 index:36 column:entity_id]'
     type: rows
     index: 36
@@ -2934,7 +2934,7 @@ queries:
     LEFT JOIN `catalog_product_entity_int` AS `t_s` ON t_s.attribute_id = t_d.attribute_id
     AND t_s.entity_id = t_d.entity_id AND t_s.store_id = %[input:any.current_store_id]
     WHERE (e.entity_id IN (%[item_index:3 index:74 column:entity_id])) AND (t_d.attribute_id
-    IN (%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]))
+    IN (%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]))
     AND (t_d.store_id = COALESCE(t_s.store_id, 0))
   bind_template: {}
   placeholders:
@@ -2948,9 +2948,9 @@ queries:
     type: rows
     index: 74
     column: entity_id
-  - placeholder: '%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]'
+  - placeholder: '%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]'
     type: input
-    name: any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88
+    name: any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a
   - placeholder: '%[item_index:7 index:74 column:entity_id]'
     type: rows
     index: 74
@@ -3626,7 +3626,7 @@ queries:
     LEFT JOIN `catalog_product_entity_int` AS `t_s` ON t_s.attribute_id = t_d.attribute_id
     AND t_s.entity_id = t_d.entity_id AND t_s.store_id = %[input:any.current_store_id]
     WHERE (e.entity_id IN (%[item_index:3 index:91 column:entity_id])) AND (t_d.attribute_id
-    IN (%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]))
+    IN (%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]))
     AND (t_d.store_id = COALESCE(t_s.store_id, 0))
   bind_template: {}
   placeholders:
@@ -3640,9 +3640,9 @@ queries:
     type: rows
     index: 91
     column: entity_id
-  - placeholder: '%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]'
+  - placeholder: '%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]'
     type: input
-    name: any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88
+    name: any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a
   - placeholder: '%[item_index:7 index:91 column:entity_id]'
     type: rows
     index: 91
@@ -3695,7 +3695,7 @@ queries:
   iterator_context_driver_indexes:
   - 7
   sql_template: !sql |-
-    SELECT (MAX(is_salable) = %[input:any.is_active.1] AND MAX(is_required_and_unsalable) = %[input:any.value.0]) FROM (SELECT `bundle_options`.`required`, MAX(COALESCE(child_status_store.value, child_status_global.value) <> %[input:any.category_id.default_root]) AS `is_salable`, IF(required = 1 AND MAX(COALESCE(child_status_store.value, child_status_global.value) <> %[input:any.category_id.default_root]) = 0, 1, 0) AS `is_required_and_unsalable` FROM `catalog_product_entity` AS `parent_products` INNER JOIN `catalog_product_bundle_option` AS `bundle_options` ON bundle_options.parent_id = parent_products.entity_id INNER JOIN `catalog_product_bundle_selection` AS `bundle_selections` ON bundle_selections.option_id = bundle_options.option_id INNER JOIN `catalog_product_entity` AS `child_products` ON child_products.entity_id = bundle_selections.product_id INNER JOIN `catalog_product_entity_int` AS `child_status_global` ON child_status_global.entity_id = child_products.entity_id AND child_status_global.attribute_id = %[input:any.attribute_id.product_status] AND child_status_global.store_id = %[input:any.store_id.0] LEFT JOIN `catalog_product_entity_int` AS `child_status_store` ON child_status_store.entity_id = child_products.entity_id AND child_status_store.attribute_id = %[input:any.attribute_id.product_status] AND child_status_store.store_id = %[input:any.current_store_id] WHERE (parent_products.entity_id = %[iterator_row:depth:0 column:parent_id]) GROUP BY `bundle_options`.`parent_id`, `bundle_options`.`option_id`) AS `t`
+    SELECT (MAX(is_salable) = %[input:any.is_active.1] AND MAX(is_required_and_unsalable) = %[input:any.value.0]) FROM (SELECT `bundle_options`.`required`, MAX(COALESCE(child_status_store.value, child_status_global.value) <> %[input:any.category_id.default_root]) AS `is_salable`, IF(required = 1 AND MAX(COALESCE(child_status_store.value, child_status_global.value) <> %[input:any.category_id.default_root]) = 0, %[input:any.catalog_product_link.link_type_id.relation], %[input:any.value.0]) AS `is_required_and_unsalable` FROM `catalog_product_entity` AS `parent_products` INNER JOIN `catalog_product_bundle_option` AS `bundle_options` ON bundle_options.parent_id = parent_products.entity_id INNER JOIN `catalog_product_bundle_selection` AS `bundle_selections` ON bundle_selections.option_id = bundle_options.option_id INNER JOIN `catalog_product_entity` AS `child_products` ON child_products.entity_id = bundle_selections.product_id INNER JOIN `catalog_product_entity_int` AS `child_status_global` ON child_status_global.entity_id = child_products.entity_id AND child_status_global.attribute_id = %[input:any.attribute_id.product_status] AND child_status_global.store_id = %[input:any.store_id.0] LEFT JOIN `catalog_product_entity_int` AS `child_status_store` ON child_status_store.entity_id = child_products.entity_id AND child_status_store.attribute_id = %[input:any.attribute_id.product_status] AND child_status_store.store_id = %[input:any.current_store_id] WHERE (parent_products.entity_id = %[iterator_row:depth:0 column:parent_id]) GROUP BY `bundle_options`.`parent_id`, `bundle_options`.`option_id`) AS `t`
   bind_template: {}
   placeholders:
   - placeholder: '%[input:any.is_active.1]'
@@ -3704,6 +3704,30 @@ queries:
   - placeholder: '%[input:any.value.0]'
     type: input
     name: any.value.0
+  - placeholder: '%[input:any.catalog_product_link.link_type_id.relation]'
+    type: input
+    name: any.catalog_product_link.link_type_id.relation
+  - placeholder: '%[input:any.store_id.0]'
+    type: input
+    name: any.store_id.0
+  - placeholder: '%[input:any.catalog_product_link.link_type_id.relation]'
+    type: input
+    name: any.catalog_product_link.link_type_id.relation
+  - placeholder: '%[input:any.value.0]'
+    type: input
+    name: any.value.0
+  - placeholder: '%[input:any.catalog_product_link.link_type_id.relation]'
+    type: input
+    name: any.catalog_product_link.link_type_id.relation
+  - placeholder: '%[input:any.store_id.0]'
+    type: input
+    name: any.store_id.0
+  - placeholder: '%[input:any.value.0]'
+    type: input
+    name: any.value.0
+  - placeholder: '%[input:any.catalog_product_link.link_type_id.relation]'
+    type: input
+    name: any.catalog_product_link.link_type_id.relation
   - placeholder: '%[input:any.category_id.default_root]'
     type: input
     name: any.category_id.default_root
@@ -3732,31 +3756,7 @@ queries:
   - placeholder: '%[input:any.attribute_id.product_status]'
     type: input
     name: any.attribute_id.product_status
-  constants:
-  - is_limit: false
-    value:
-    - '1'
-    - '0'
-  - is_limit: false
-    value:
-    - '1'
-    - '0'
-  - is_limit: false
-    value:
-    - '1'
-    - '0'
-  - is_limit: false
-    value:
-    - '1'
-    - '0'
-  - is_limit: false
-    value:
-    - '1'
-    - '0'
-  - is_limit: false
-    value:
-    - '1'
-    - '0'
+  constants: []
   all_tables:
   - catalog_product_bundle_option
   - catalog_product_bundle_selection
@@ -5004,7 +5004,7 @@ queries:
     LEFT JOIN `catalog_product_entity_int` AS `t_s` ON t_s.attribute_id = t_d.attribute_id
     AND t_s.entity_id = t_d.entity_id AND t_s.store_id = %[input:any.current_store_id]
     WHERE (e.entity_id IN (%[item_index:3 index:103 column:entity_id])) AND (t_d.attribute_id
-    IN (%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]))
+    IN (%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]))
     AND (t_d.store_id = COALESCE(t_s.store_id, 0))
   bind_template: {}
   placeholders:
@@ -5018,9 +5018,9 @@ queries:
     type: rows
     index: 103
     column: entity_id
-  - placeholder: '%[input_multiple:any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88]'
+  - placeholder: '%[input_multiple:any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a]'
     type: input
-    name: any.attribute_id_40f8e78ac7ddf6109f18ffe896a2d7fc7f5069f5e12ec26ad88ac751eb918a88
+    name: any.attribute_id_ca6d9842e80d6c32afc1d07bc2bd8cfd387ddbe2951e110ba722e57d868a5a9a
   - placeholder: '%[item_index:7 index:103 column:entity_id]'
     type: rows
     index: 103
@@ -5311,28 +5311,28 @@ parameters:
     row_index_is_zero: 10
     undefined: 0
 stats:
-  non_limit_constants: 40
-  processing_time: 16.46
-  value_index_filter_candidate_checks_per_mille: 799
-  value_index_filter_candidate_query_checks: 40031
+  non_limit_constants: 34
+  processing_time: 15.061
+  value_index_filter_candidate_checks_per_mille: 795
+  value_index_filter_candidate_query_checks: 39867
   value_index_filter_enabled: 1
-  value_index_filter_fallback_queries: 87
-  value_index_filter_filtered_queries: 48
+  value_index_filter_fallback_queries: 86
+  value_index_filter_filtered_queries: 49
   value_index_filter_no_filterable_item_queries: 182
   value_index_filter_previous_query_checks: 50086
-  value_index_filter_pruned_checks_per_mille: 200
-  value_index_filter_pruned_query_checks: 10055
-  value_index_shadow_actual_query_matches: 5252
+  value_index_filter_pruned_checks_per_mille: 204
+  value_index_filter_pruned_query_checks: 10219
+  value_index_shadow_actual_query_matches: 5362
   value_index_shadow_candidate_checks_per_mille: 98
-  value_index_shadow_candidate_query_checks: 13465
+  value_index_shadow_candidate_query_checks: 13789
   value_index_shadow_distinct_value_keys: 225
   value_index_shadow_indexed_queries: 317
-  value_index_shadow_items_checked: 564
-  value_index_shadow_items_supported: 564
+  value_index_shadow_items_checked: 576
+  value_index_shadow_items_supported: 576
   value_index_shadow_items_with_missed_matches: 0
   value_index_shadow_missed_query_matches: 0
-  value_index_shadow_previous_query_checks: 136982
+  value_index_shadow_previous_query_checks: 139550
   value_index_shadow_prunable_checks_per_mille: 901
-  value_index_shadow_prunable_query_checks: 123517
+  value_index_shadow_prunable_query_checks: 125761
   value_index_shadow_unsupported_queries: 2
   value_position_match_index_enabled: 1
