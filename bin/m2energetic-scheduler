@@ -3,6 +3,7 @@
 
 use Magento\Framework\App\Filesystem\DirectoryList;
 use Energetic\M2Energetic\Api\SchedulerMetadataInterface;
+use Energetic\M2Energetic\Provider\SchedulerConfigProvider;
 
 const MAGENTO_ENV_FILE = 'app/etc/env.php';
 
@@ -11,6 +12,11 @@ $map = [
     'Linux:aarch64' => 'm2energetic-scheduler-linux-arm64',
     'Darwin:x86_64' => 'm2energetic-scheduler-darwin-amd64',
     'Darwin:arm64' => 'm2energetic-scheduler-darwin-arm64',
+];
+
+$nativeMap = [
+    'Linux:x86_64' => 'm2energetic-scheduler-native-linux-amd64',
+    'Linux:aarch64' => 'm2energetic-scheduler-native-linux-arm64',
 ];
 
 if (!defined('PHP_OS_FAMILY')) {
@@ -39,14 +45,27 @@ if (!isset($map[$key])) {
 
 $binary = __DIR__ . '/' . $map[$key];
 
+$magentoRoot = getMagentoRoot();
+
+autoload($magentoRoot);
+if (isNativeSchedulerSelected($magentoRoot)) {
+    if (isset($nativeMap[$key])) {
+        $nativeBinary = __DIR__ . '/' . $nativeMap[$key];
+        if (!is_file($nativeBinary)) {
+            fwrite(STDERR, "Native scheduler binary not found: {$nativeBinary}\n");
+            exit(1);
+        }
+        $binary = $nativeBinary;
+    } else {
+        fwrite(STDERR, "Native scheduler is not available for {$key}; using {$map[$key]}\n");
+    }
+}
+
 if (!is_file($binary)) {
     fwrite(STDERR, "Binary not found: {$binary}\n");
     exit(1);
 }
 
-$magentoRoot = getMagentoRoot();
-
-autoload($magentoRoot);
 $pidFile = getPidFilePath($magentoRoot);
 $processLockFile = getProcessLockFilePath($magentoRoot);
 
@@ -131,6 +150,19 @@ function getMagentoRoot()
     }
 
     return $magentoRoot;
+}
+
+/**
+ * @param string $magentoRoot
+ *
+ * @return bool
+ */
+function isNativeSchedulerSelected($magentoRoot)
+{
+    $directoryList = new DirectoryList($magentoRoot);
+    $schedulerConfigProvider = new SchedulerConfigProvider($directoryList);
+
+    return 'native' === $schedulerConfigProvider->getSchedulerBinary();
 }
 
 /**

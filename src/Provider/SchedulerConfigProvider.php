@@ -45,6 +45,18 @@ class SchedulerConfigProvider
     }
 
     /**
+     * Selected scheduler binary variant: "native" or "go".
+     *
+     * @return string
+     */
+    public function getSchedulerBinary()
+    {
+        $value = strtolower(trim((string) $this->get('scheduler_binary', 'native')));
+
+        return $value === 'go' ? 'go' : 'native';
+    }
+
+    /**
      * @param string $key
      * @param mixed $defaultValue
      * @return mixed
@@ -97,6 +109,7 @@ class SchedulerConfigProvider
     private function parseToml($contents)
     {
         $result = [];
+        $inTopLevel = true;
 
         foreach (preg_split('/\r\n|\r|\n/', (string) $contents) as $line) {
             $line = trim($line);
@@ -104,6 +117,10 @@ class SchedulerConfigProvider
                 continue;
             }
             if ($line[0] === '[') {
+                $inTopLevel = false;
+                continue;
+            }
+            if (!$inTopLevel) {
                 continue;
             }
 
@@ -113,12 +130,53 @@ class SchedulerConfigProvider
             }
 
             $key = trim(substr($line, 0, $eqPos));
-            $rawValue = trim(substr($line, $eqPos + 1));
+            $rawValue = trim($this->stripInlineComment(substr($line, $eqPos + 1)));
 
             $result[$key] = $this->parseValue($rawValue);
         }
 
         return $result;
+    }
+
+    /**
+     * Removes a trailing "# comment" that is not inside a quoted value, so
+     * values like `key = "value" # note` parse like the Go/C++ readers do.
+     *
+     * @param string $rawValue
+     * @return string
+     */
+    private function stripInlineComment($rawValue)
+    {
+        $quote = null;
+        $escaped = false;
+        $length = strlen($rawValue);
+
+        for ($i = 0; $i < $length; $i++) {
+            $character = $rawValue[$i];
+            if (null !== $quote) {
+                if ($quote === '"' && $escaped) {
+                    $escaped = false;
+                    continue;
+                }
+                if ($quote === '"' && $character === '\\') {
+                    $escaped = true;
+                    continue;
+                }
+                if ($character === $quote) {
+                    $quote = null;
+                }
+                continue;
+            }
+            if ($character === '"' || $character === "'") {
+                $quote = $character;
+                continue;
+            }
+            if ($character === '#') {
+                return substr($rawValue, 0, $i);
+            }
+        }
+
+        return $rawValue;
     }
 
     /**

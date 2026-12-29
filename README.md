@@ -166,6 +166,13 @@ The scheduler has a separate configuration file at `var/energetic/scheduler/conf
 # scheduler process. Default: true.
 enable_cron = true
 
+# Scheduler implementation launched by bin/m2energetic-scheduler.
+# "native" (default) uses m2energetic-scheduler-native-<os>-<arch>
+# (Linux only; on other platforms the Go binary is used). The native binary
+# is fully statically linked and needs no runtime libraries on the host.
+# "go" uses m2energetic-scheduler-<os>-<arch>.
+scheduler_binary = "native"
+
 # Maximum number of SQL queries executed concurrently. Default: 4.
 pipeline_concurrency = 4
 # Maximum number of materialized queries accepted for one pipeline. Default: 10000.
