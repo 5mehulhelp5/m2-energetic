@@ -22,7 +22,7 @@ The PDP (product detail page) is currently supported. On a clean Magento install
 
 The project includes an extensive benchmark script for evaluating the effectiveness of the optimization.
 
-Much greater speed improvements, in the range of 130 ms+ are possible in feature-rich Magento projects with extensive functionality on product pages. This requires collecting samples of SQL query lists for the relevant pages and processing them into schedules. This capability is provided by the [`energetic/m2-energetic-collector` module](https://github.com/M2Energetic/m2-energetic-collector). This is also the case when you have DB table prefix set on your Magento 2 DB.
+Much greater speed improvements, in the range of 150 ms+ are possible in feature-rich Magento projects with extensive functionality on product pages. This requires collecting samples of SQL query lists for the relevant pages and processing them into schedules. This capability is provided by the [`energetic/m2-energetic-collector` module](https://github.com/M2Energetic/m2-energetic-collector). This is also the case when you have DB table prefix set on your Magento 2 DB.
 
 ## Installation
 
