@@ -1,6 +1,17 @@
 <!-- markdownlint-disable MD024 -->
 # Changelog
 
+## [1.2.1]
+
+### Changed
+
+- **Documented PDP speed improvement** — `README.md` now reports the achievable improvement as 150 ms+ (previously 130 ms+) for feature-rich Magento projects with extensive functionality on product pages.
+- **Changelog lint directive** — `CHANGELOG.md` starts with `<!-- markdownlint-disable MD024 -->`, allowing repeated release headings.
+
+### Full Changelog
+
+[https://github.com/M2Energetic/m2-energetic/compare/1.2.0...1.2.1](https://github.com/M2Energetic/m2-energetic/compare/1.2.0...1.2.1)
+
 ## [1.2.0]
 
 ### Added
