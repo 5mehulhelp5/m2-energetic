@@ -9,6 +9,8 @@ name: Magento integration
     branches:
       - main
   workflow_dispatch:
+  repository_dispatch:
+    types: [dependency_updated]
 
 permissions:
   contents: read
