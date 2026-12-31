@@ -93,7 +93,7 @@ Format the entry following the existing `CHANGELOG.md` style:
 
 ### Full Changelog
 
-[https://github.com/M2Energetic/m2-energetic/compare/<latest_tag>...<new_version>](https://github.com/M2Energetic/m2-energetic/compare/<latest_tag>...<new_version>)
+[https://github.com/EnergeticSQL/m2-energetic/compare/<latest_tag>...<new_version>](https://github.com/EnergeticSQL/m2-energetic/compare/<latest_tag>...<new_version>)
 ```
 
 If `CHANGELOG.md` does not exist yet in the repository, create it with a
@@ -129,7 +129,7 @@ commit, remote synchronization, and clean working tree.
 User says:
 
 <!-- markdownlint-disable-next-line MD034 -->
-> based on https://github.com/M2Energetic/m2-energetic/compare/1.0.1...main
+> based on https://github.com/EnergeticSQL/m2-energetic/compare/1.0.1...main
 > prepare a new entry for M2Energetic CHANGELOG.md
 > version 1.1.0
 > print it here only, do not modify any files, do not push

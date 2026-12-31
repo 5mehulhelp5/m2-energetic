@@ -67,12 +67,12 @@ printf '\nRunning the optional Collector and Benchmark integration stages in the
 checkout_package \
     collector \
     /opt/act-input/m2-energetic-collector \
-    https://github.com/M2Energetic/m2-energetic-collector.git
+    https://github.com/EnergeticSQL/m2-energetic-collector.git
 export COLLECTOR_SOURCE_DIR="$GITHUB_WORKSPACE/collector"
 checkout_package \
     bench \
     /opt/act-input/m2-energetic-benchmark \
-    https://github.com/M2Energetic/m2-energetic-benchmark.git
+    https://github.com/EnergeticSQL/m2-energetic-benchmark.git
 export BENCHMARK_PACKAGE_SOURCE_DIR="$GITHUB_WORKSPACE/bench"
 bash install-m2energetic-collector.sh
 bash install-m2energetic-benchmark.sh

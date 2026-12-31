@@ -144,13 +144,13 @@ jobs:
           }
           checkout_package opengento-application \
               /opt/act-input/opengento-application \
-              https://github.com/M2Energetic/opengento-application.git
+              https://github.com/EnergeticSQL/opengento-application.git
           checkout_package opengento-franken-php-base \
               /opt/act-input/opengento-franken-php-base \
-              https://github.com/M2Energetic/opengento-franken-php-base.git
+              https://github.com/EnergeticSQL/opengento-franken-php-base.git
           checkout_package mage-os-module-worker-mode \
               /opt/act-input/mage-os-module-worker-mode \
-              https://github.com/M2Energetic/mage-os-module-worker-mode.git
+              https://github.com/EnergeticSQL/mage-os-module-worker-mode.git
 
       - name: Run Magento, Sample Data, module and scheduler integration
         env:
@@ -190,7 +190,7 @@ jobs:
               ln -s "$local_source" "$checkout_path"
           else
               git clone --depth 1 --single-branch --branch main \
-                  https://github.com/M2Energetic/m2-energetic-collector.git \
+                  https://github.com/EnergeticSQL/m2-energetic-collector.git \
                   "$checkout_path"
           fi
 
@@ -212,7 +212,7 @@ jobs:
               ln -s "$local_source" "$checkout_path"
           else
               git clone --depth 1 --single-branch --branch main \
-                  https://github.com/M2Energetic/m2-energetic-benchmark.git \
+                  https://github.com/EnergeticSQL/m2-energetic-benchmark.git \
                   "$checkout_path"
           fi
 
