@@ -842,6 +842,12 @@ log 'Verifying module registration, enablement and Magento schema state'
     php bin/magento cache:flush
 )
 
+if [[ "${WORKER_MODE:-0}" == 1 ]]; then
+    export MAGENTO_ROOT
+    source "$MAGENTO_ROOT/ci-module/.github/scripts/frankenphp-worker-mode.sh"
+    frankenphp_worker_mode_install_packages || exit 1
+fi
+
 log 'Setting Magento production mode for sample collection'
 (
     cd "$MAGENTO_ROOT"

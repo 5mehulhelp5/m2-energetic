@@ -1,0 +1,54 @@
+# CI Caddyfile for the FrankenPHP worker mode integration row.
+# Mirrors the routing of the Warden FrankenPHP environment (index.php, get.php and static.php
+# workers, static assets served directly, missing static files delegated to static.php, media
+# falling back to get.php) without the nginx front proxy.
+{
+	admin off
+	auto_https off
+
+	frankenphp {
+		worker {
+			file {$MAGENTO_ROOT}/pub/index.php
+			num 1
+			env FRANKENPHP_WORKER_ENABLE 1
+		}
+		worker {
+			file {$MAGENTO_ROOT}/pub/get.php
+			num 1
+			env FRANKENPHP_WORKER_ENABLE 1
+		}
+		worker {
+			file {$MAGENTO_ROOT}/pub/static.php
+			num 1
+			env FRANKENPHP_WORKER_ENABLE 1
+		}
+	}
+}
+
+:{$MAGENTO_WEB_PORT} {
+	root * {$MAGENTO_ROOT}/pub
+	encode zstd br gzip
+
+	@staticPath path_regexp staticPath ^/static/(version\d*/)?(.*)$
+	handle @staticPath {
+		@static file /static/{re.staticPath.2}
+		rewrite @static /static/{re.staticPath.2}
+
+		@dynamic not file /static/{re.staticPath.2}
+		rewrite @dynamic /static.php?resource={re.staticPath.2}
+
+		header X-Frame-Options "SAMEORIGIN"
+		php_server
+	}
+
+	handle /media/* {
+		try_files {path} {path}/ /get.php{query}
+
+		header X-Frame-Options "SAMEORIGIN"
+		php_server
+	}
+
+	handle {
+		php_server
+	}
+}

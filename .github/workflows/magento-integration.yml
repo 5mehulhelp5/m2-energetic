@@ -24,6 +24,7 @@ jobs:
     name: >-
       Linux ${{ matrix.arch }} / Magento ${{ matrix.magento }}
       / PHP ${{ matrix.php }}
+      / ${{ matrix.worker_mode == '1' && 'FrankenPHP worker' || 'PHP server' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     strategy:
@@ -39,6 +40,7 @@ jobs:
             opensearch: '2.19.8'
             runner: ubuntu-24.04-arm
             arch: arm64
+            worker_mode: '0'
           - magento: 2.4.9
             php: '8.5'
             composer: '2.10.0'
@@ -47,6 +49,16 @@ jobs:
             opensearch: '3.9.0'
             runner: ubuntu-24.04
             arch: amd64
+            worker_mode: '0'
+          - magento: 2.4.9
+            php: '8.5'
+            composer: '2.10.0'
+            mariadb: '12.3'
+            redis: '7.4.11'
+            opensearch: '3.9.0'
+            runner: ubuntu-24.04
+            arch: amd64
+            worker_mode: '1'
     services:
       mariadb:
         image: mariadb:${{ matrix.mariadb }}
@@ -112,6 +124,34 @@ jobs:
             ${{ matrix.php }}-${{ hashFiles('module-checkout/composer.json') }}
           restore-keys: linux-${{ matrix.arch }}-${{ matrix.magento }}-
 
+      - name: Checkout worker mode fork packages
+        if: matrix.worker_mode == '1'
+        shell: bash
+        run: |
+          checkout_package() {
+              local package_directory=$1
+              local local_source=$2
+              local repository_url=$3
+              local checkout_path
+              checkout_path="$GITHUB_WORKSPACE/worker-mode/$package_directory"
+              mkdir -p "$GITHUB_WORKSPACE/worker-mode"
+              if [[ -f "$local_source/composer.json" ]]; then
+                  ln -s "$local_source" "$checkout_path"
+              else
+                  git clone --depth 1 --single-branch --branch main \
+                      "$repository_url" "$checkout_path"
+              fi
+          }
+          checkout_package opengento-application \
+              /opt/act-input/opengento-application \
+              https://github.com/M2Energetic/opengento-application.git
+          checkout_package opengento-franken-php-base \
+              /opt/act-input/opengento-franken-php-base \
+              https://github.com/M2Energetic/opengento-franken-php-base.git
+          checkout_package mage-os-module-worker-mode \
+              /opt/act-input/mage-os-module-worker-mode \
+              https://github.com/M2Energetic/mage-os-module-worker-mode.git
+
       - name: Run Magento, Sample Data, module and scheduler integration
         env:
           GITHUB_TOKEN: ''
@@ -135,6 +175,8 @@ jobs:
           OPENSEARCH_HOST: 127.0.0.1
           OPENSEARCH_PORT: '9200'
           PHP_SERVER_REQUEST_ROUTER: php-server-router.php
+          WORKER_MODE: ${{ matrix.worker_mode }}
+          WORKER_MODE_SOURCE_ROOT: ${{ github.workspace }}/worker-mode
         run: >-
           bash module-checkout/.github/scripts/run-magento-integration.sh
           module-checkout
@@ -184,6 +226,8 @@ jobs:
           bash install-m2energetic-benchmark.sh
 
       - name: Collect Magento samples
+        env:
+          WORKER_MODE: ${{ matrix.worker_mode }}
         run: >-
           bash
           "$RUNNER_TEMP/magento/ci-module/.github/scripts/collect-samples.sh"
@@ -191,6 +235,7 @@ jobs:
       - name: Run Magento benchmark
         env:
           BENCHMARK_PACKAGE_SOURCE_DIR: ${{ github.workspace }}/bench
+          WORKER_MODE: ${{ matrix.worker_mode }}
         run: >-
           bash
           "$RUNNER_TEMP/magento/ci-module/.github/scripts/run-benchmark.sh"
@@ -205,7 +250,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: linux-${{ matrix.arch }}-${{ matrix.magento }}
+          name: linux-${{ matrix.arch }}-${{ matrix.magento }}-worker-${{ matrix.worker_mode }}  # yamllint disable-line rule:line-length
           path: ${{ runner.temp }}/m2energetic-ci/linux-${{ matrix.arch }}-magento-${{ matrix.magento }}-php-${{ matrix.php }}/diagnostics  # yamllint disable-line rule:line-length
           if-no-files-found: ignore
           retention-days: 1

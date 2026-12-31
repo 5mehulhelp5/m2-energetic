@@ -7,6 +7,7 @@ BENCHMARK_PACKAGE="$MAGENTO_ROOT/vendor/energetic/m2-energetic-benchmark"
 BENCHMARK_SOURCE=${BENCHMARK_PACKAGE_SOURCE_DIR:-$MODULE_ROOT/.github/benchmark-package}
 BENCHMARK_DIRECTORY="$MAGENTO_ROOT/var/energetic/benchmark"
 WEB_PORT=${MAGENTO_WEB_PORT:-8080}
+WORKER_MODE=${WORKER_MODE:-0}
 VEGETA_VERSION=12.12.0
 case "$(uname -s):$(uname -m)" in
     Linux:x86_64)
@@ -95,6 +96,11 @@ stop_magento_web_server() {
         wait "$WEB_PID" 2>/dev/null || true
     fi
     rm -f "$MAGENTO_ROOT/var/energetic/ci-benchmark-web-server.pid"
+
+    if [[ "${WORKER_MODE:-0}" == 1 ]]; then
+        frankenphp_worker_mode_stop
+    fi
+
     exit "$status"
 }
 
@@ -402,35 +408,42 @@ install_vegeta
 start_benchmark_scheduler
 
 export MAGENTO_PUB_DIR="$MAGENTO_ROOT/pub"
-php -S "127.0.0.1:$WEB_PORT" \
-    -t "$MAGENTO_ROOT/pub" \
-    "$MODULE_ROOT/.github/scripts/php-server-router.php" \
-    > "$WEB_LOG" 2>&1 &
-WEB_PID=$!
-trap stop_magento_web_server EXIT
-printf '%s\n' "$WEB_PID" > "$MAGENTO_ROOT/var/energetic/ci-benchmark-web-server.pid"
+if [[ "$WORKER_MODE" == 1 ]]; then
+    export MAGENTO_ROOT MAGENTO_WEB_PORT="$WEB_PORT" RUNNER_TEMP="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+    source "$MAGENTO_ROOT/ci-module/.github/scripts/frankenphp-worker-mode.sh"
+    trap stop_magento_web_server EXIT
+    frankenphp_worker_mode_start || exit 1
+else
+    php -S "127.0.0.1:$WEB_PORT" \
+        -t "$MAGENTO_ROOT/pub" \
+        "$MODULE_ROOT/.github/scripts/php-server-router.php" \
+        > "$WEB_LOG" 2>&1 &
+    WEB_PID=$!
+    trap stop_magento_web_server EXIT
+    printf '%s\n' "$WEB_PID" > "$MAGENTO_ROOT/var/energetic/ci-benchmark-web-server.pid"
 
-web_server_ready=false
-for attempt in {1..30}; do
-    web_status=$(curl --silent --output /dev/null --max-time 3 \
-        --write-out '%{http_code}' "http://127.0.0.1:$WEB_PORT/" 2>/dev/null || true)
-    if [[ "$web_status" == 200 ]]; then
-        web_server_ready=true
-        break
-    fi
-    if ! kill -0 "$WEB_PID" 2>/dev/null; then
-        printf 'Magento benchmark PHP server exited before becoming ready.\n' >&2
+    web_server_ready=false
+    for attempt in {1..30}; do
+        web_status=$(curl --silent --output /dev/null --max-time 3 \
+            --write-out '%{http_code}' "http://127.0.0.1:$WEB_PORT/" 2>/dev/null || true)
+        if [[ "$web_status" == 200 ]]; then
+            web_server_ready=true
+            break
+        fi
+        if ! kill -0 "$WEB_PID" 2>/dev/null; then
+            printf 'Magento benchmark PHP server exited before becoming ready.\n' >&2
+            cat "$WEB_LOG" >&2 2>/dev/null || true
+            exit 1
+        fi
+        sleep 1
+    done
+    [[ "$web_server_ready" == true ]] || {
+        printf 'Magento benchmark PHP server did not return HTTP 200 (last status %s).\n' \
+            "${web_status:-none}" >&2
         cat "$WEB_LOG" >&2 2>/dev/null || true
         exit 1
-    fi
-    sleep 1
-done
-[[ "$web_server_ready" == true ]] || {
-    printf 'Magento benchmark PHP server did not return HTTP 200 (last status %s).\n' \
-        "${web_status:-none}" >&2
-    cat "$WEB_LOG" >&2 2>/dev/null || true
-    exit 1
-}
+    }
+fi
 (
     cd "$MAGENTO_ROOT"
     php bin/magento energetic-benchmark:generate-targets 1 --use-samples
@@ -439,5 +452,10 @@ done
 printf 'Running the Energetic benchmark using the generated targets. This changes module state and runs DI compilation; the runner restores the original module state.\n'
 (
     cd "$MAGENTO_ROOT"
-    php "$BENCHMARK_PACKAGE/benchmark/run_benchmark.php"
+    if [[ "$WORKER_MODE" == 1 ]]; then
+        php "$BENCHMARK_PACKAGE/benchmark/run_benchmark.php" \
+            --worker-mode "bash $MAGENTO_ROOT/ci-module/.github/scripts/frankenphp-worker-mode.sh restart"
+    else
+        php "$BENCHMARK_PACKAGE/benchmark/run_benchmark.php"
+    fi
 )

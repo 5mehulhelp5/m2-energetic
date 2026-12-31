@@ -26,10 +26,24 @@ METADATA_TABLES_FILE="$SAMPLES_ROOT/metadata_tables.yaml"
     exit 1
 }
 
-[[ -f "$MAGENTO_ROOT/pub/index.php" && -f "$MAGENTO_ROUTER" ]] || {
-    printf 'Magento public entry point or CI router is missing below %s\n' "$MAGENTO_ROOT" >&2
-    exit 1
-}
+WORKER_MODE=${WORKER_MODE:-0}
+if [[ "$WORKER_MODE" == 1 ]]; then
+    [[ -f "$MAGENTO_ROOT/pub/index.php" ]] || {
+        printf 'Magento public entry point is missing below %s\n' "$MAGENTO_ROOT" >&2
+        exit 1
+    }
+    for entrypoint in worker.php get.php static.php; do
+        [[ -s "$MAGENTO_ROOT/pub/$entrypoint" ]] || {
+            printf 'The FrankenPHP base did not deploy pub/%s\n' "$entrypoint" >&2
+            exit 1
+        }
+    done
+else
+    [[ -f "$MAGENTO_ROOT/pub/index.php" && -f "$MAGENTO_ROUTER" ]] || {
+        printf 'Magento public entry point or CI router is missing below %s\n' "$MAGENTO_ROOT" >&2
+        exit 1
+    }
+fi
 mkdir -p "$MAGENTO_ROOT/var/energetic" "$MAGENTO_ROOT/var/log"
 if [[ ! -s "$MAGENTO_ROOT/pub/static/deployed_version.txt" ]]; then
     printf 'Initializing Magento static-content version for the local web server\n'
@@ -62,6 +76,10 @@ stop_magento_web_server() {
         wait "$MAGENTO_WEB_PID" 2>/dev/null || true
     fi
     rm -f "$MAGENTO_WEB_PID_FILE"
+
+    if [[ "${WORKER_MODE:-0}" == 1 ]]; then
+        frankenphp_worker_mode_stop
+    fi
 
     stop_collection_scheduler
 
@@ -331,41 +349,48 @@ start_scheduler() {
 }
 
 export MAGENTO_PUB_DIR="$MAGENTO_ROOT/pub"
-php -S "127.0.0.1:$MAGENTO_WEB_PORT" \
-    -t "$MAGENTO_ROOT/pub" \
-    "$MAGENTO_ROUTER" \
-    > "$MAGENTO_WEB_LOG" 2>&1 &
-MAGENTO_WEB_PID=$!
-trap stop_magento_web_server EXIT
-printf '%s\n' "$MAGENTO_WEB_PID" > "$MAGENTO_WEB_PID_FILE"
+if [[ "$WORKER_MODE" == 1 ]]; then
+    export MAGENTO_ROOT MAGENTO_WEB_PORT RUNNER_TEMP="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+    source "$MAGENTO_ROOT/ci-module/.github/scripts/frankenphp-worker-mode.sh"
+    trap stop_magento_web_server EXIT
+    frankenphp_worker_mode_start || exit 1
+else
+    php -S "127.0.0.1:$MAGENTO_WEB_PORT" \
+        -t "$MAGENTO_ROOT/pub" \
+        "$MAGENTO_ROUTER" \
+        > "$MAGENTO_WEB_LOG" 2>&1 &
+    MAGENTO_WEB_PID=$!
+    trap stop_magento_web_server EXIT
+    printf '%s\n' "$MAGENTO_WEB_PID" > "$MAGENTO_WEB_PID_FILE"
 
-web_server_ready=false
-for attempt in {1..30}; do
-    MAGENTO_WEB_STATUS=$(curl --silent --output /dev/null --max-time 3 \
-        --write-out '%{http_code}' "http://127.0.0.1:$MAGENTO_WEB_PORT/" 2>/dev/null || true)
-    if [[ "$MAGENTO_WEB_STATUS" == 200 ]]; then
-        web_server_ready=true
-        break
-    fi
-    if [[ "$MAGENTO_WEB_STATUS" == 500 ]]; then
-        echo 'Magento local web endpoint returned HTTP 500 before becoming ready.' >&2
-        cat "$MAGENTO_ROOT/var/log/exception.log" >&2 2>/dev/null || true
-        cat "$MAGENTO_WEB_LOG" >&2 2>/dev/null || true
-        exit 1
-    fi
-    kill -0 "$MAGENTO_WEB_PID" 2>/dev/null || {
-        echo 'Magento PHP web server exited before becoming ready.' >&2
+    web_server_ready=false
+    for attempt in {1..30}; do
+        MAGENTO_WEB_STATUS=$(curl --silent --output /dev/null --max-time 3 \
+            --write-out '%{http_code}' "http://127.0.0.1:$MAGENTO_WEB_PORT/" 2>/dev/null || true)
+        if [[ "$MAGENTO_WEB_STATUS" == 200 ]]; then
+            web_server_ready=true
+            break
+        fi
+        if [[ "$MAGENTO_WEB_STATUS" == 500 ]]; then
+            echo 'Magento local web endpoint returned HTTP 500 before becoming ready.' >&2
+            cat "$MAGENTO_ROOT/var/log/exception.log" >&2 2>/dev/null || true
+            cat "$MAGENTO_WEB_LOG" >&2 2>/dev/null || true
+            exit 1
+        fi
+        kill -0 "$MAGENTO_WEB_PID" 2>/dev/null || {
+            echo 'Magento PHP web server exited before becoming ready.' >&2
+            cat "$MAGENTO_WEB_LOG" >&2 2>/dev/null || true
+            exit 1
+        }
+        sleep 1
+    done
+    [[ "$web_server_ready" == true ]] || {
+        printf 'Magento web server did not return HTTP 200 within 30 seconds (last status %s).\n' \
+            "$MAGENTO_WEB_STATUS" >&2
         cat "$MAGENTO_WEB_LOG" >&2 2>/dev/null || true
         exit 1
     }
-    sleep 1
-done
-[[ "$web_server_ready" == true ]] || {
-    printf 'Magento web server did not return HTTP 200 within 30 seconds (last status %s).\n' \
-        "$MAGENTO_WEB_STATUS" >&2
-    cat "$MAGENTO_WEB_LOG" >&2 2>/dev/null || true
-    exit 1
-}
+fi
 
 start_scheduler || exit 1
 
