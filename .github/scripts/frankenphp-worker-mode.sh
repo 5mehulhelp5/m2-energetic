@@ -60,12 +60,35 @@ frankenphp_worker_mode_install_binary() {
     "$binary" version
 }
 
-frankenphp_worker_mode_is_running() {
+frankenphp_worker_mode_pid() {
     local pid
     [[ -s "$FRANKENPHP_WORKER_MODE_PID_FILE" ]] || return 1
     pid=$(tr -d '\r\n' < "$FRANKENPHP_WORKER_MODE_PID_FILE")
     [[ "$pid" =~ ^[1-9][0-9]*$ ]] || return 1
+    printf '%s\n' "$pid"
+}
+
+frankenphp_worker_mode_process_alive() {
+    local pid state
+    pid=$(frankenphp_worker_mode_pid) || return 1
     kill -0 "$pid" 2>/dev/null || return 1
+    # A reparented FrankenPHP process stays a zombie until PID 1 reaps it, and
+    # kill -0 succeeds on zombies. Treat Z/X as dead so stop() does not spin.
+    if [[ -r "/proc/$pid/stat" ]]; then
+        state=$(awk '{print $3}' "/proc/$pid/stat" 2>/dev/null || true)
+        case "$state" in
+            Z|X)
+                return 1
+                ;;
+        esac
+    fi
+    return 0
+}
+
+frankenphp_worker_mode_is_running() {
+    local pid
+    pid=$(frankenphp_worker_mode_pid) || return 1
+    frankenphp_worker_mode_process_alive || return 1
     [[ -r "/proc/$pid/cmdline" ]] || return 1
     tr '\0' ' ' < "/proc/$pid/cmdline" | grep -Fq 'frankenphp'
 }
@@ -81,8 +104,12 @@ frankenphp_worker_mode_wait() {
             printf 'FrankenPHP worker mode is ready on 127.0.0.1:%s\n' "$MAGENTO_WEB_PORT"
             return 0
         fi
-        if ! frankenphp_worker_mode_is_running; then
+        # Only the process liveness is decisive here: right after spawning, the
+        # subshell may not have exec'd the binary yet, so its cmdline can still
+        # read "bash" for a moment.
+        if ! frankenphp_worker_mode_process_alive; then
             printf 'FrankenPHP worker mode exited before becoming ready.\n' >&2
+            frankenphp_worker_mode_diagnostics >&2
             cat "$FRANKENPHP_WORKER_MODE_LOG" >&2 2>/dev/null || true
             return 1
         fi
@@ -90,8 +117,21 @@ frankenphp_worker_mode_wait() {
     done
     printf 'FrankenPHP worker mode did not return HTTP 200 within %s seconds (last status %s).\n' \
         "$timeout" "${status:-none}" >&2
+    frankenphp_worker_mode_diagnostics >&2
     cat "$FRANKENPHP_WORKER_MODE_LOG" >&2 2>/dev/null || true
     return 1
+}
+
+frankenphp_worker_mode_diagnostics() {
+    local pid
+    printf 'FrankenPHP worker mode diagnostics: pid file %s -> %s\n' \
+        "$FRANKENPHP_WORKER_MODE_PID_FILE" \
+        "$(frankenphp_worker_mode_pid || printf 'missing')"
+    pid=$(frankenphp_worker_mode_pid || true)
+    if [[ -n "$pid" ]]; then
+        ps -o pid,ppid,stat,etime,cmd -p "$pid" 2>/dev/null || true
+    fi
+    ps -eo pid,ppid,stat,etime,cmd 2>/dev/null | grep -F 'frankenphp' | grep -Fv grep || true
 }
 
 frankenphp_worker_mode_start() {
@@ -121,13 +161,13 @@ frankenphp_worker_mode_stop() {
         return 0
     fi
     pid=$(tr -d '\r\n' < "$FRANKENPHP_WORKER_MODE_PID_FILE")
-    if [[ "$pid" =~ ^[1-9][0-9]*$ ]] && kill -0 "$pid" 2>/dev/null; then
+    if [[ "$pid" =~ ^[1-9][0-9]*$ ]] && frankenphp_worker_mode_process_alive; then
         kill -TERM "$pid" 2>/dev/null || true
         for attempt in {1..30}; do
-            kill -0 "$pid" 2>/dev/null || break
+            frankenphp_worker_mode_process_alive || break
             sleep 0.2
         done
-        if kill -0 "$pid" 2>/dev/null; then
+        if frankenphp_worker_mode_process_alive; then
             kill -KILL "$pid" 2>/dev/null || true
         fi
         wait "$pid" 2>/dev/null || true
